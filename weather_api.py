@@ -4,22 +4,30 @@ import argparse
 
 # sem tempestade python weather_api.py
 # com tempestade python weather_api.py --storm
+#cria um objeto que vai interpretar os argumentos.
 parser = argparse.ArgumentParser(description="Iniciar com simulação de tempestade.")
+
+#action="store_true" → se o argumento aparecer, o valor será True; se não aparecer, será False
 parser.add_argument("--storm", action="store_true", help="Ativar simulação de tempestade.")
+
+#Analisa os argumentos passados via linha de comando
 args = parser.parse_args()
 
 app = Flask(__name__)
 
 # Flag para simular tempestades
+
 simulate_storm = args.storm  
 
 
 @app.route('/weather', methods=['GET'])
+
 def get_weather():
     global simulate_storm
-
+    #de --> simulate_storm = args.storm  
     if simulate_storm:
         # Dados de tempestade
+        #dicionário
         data = {
             "temperature": round(random.uniform(5, 15), 1),  # temperatura
             "humidity": random.randint(80, 100),  # umidade
@@ -32,16 +40,17 @@ def get_weather():
         base_temperature = 25.0  
         base_wind_speed = 10.0  
         base_pressure = 1013.0  
-
+        #dicionário
         data = {
             "temperature": round(base_temperature + random.uniform(-0.5, 0.5), 1), 
             "humidity": random.randint(40, 60),  
             "wind_speed": round(base_wind_speed + random.uniform(-1, 1), 1), 
             "pressure": round(base_pressure + random.uniform(-1, 1), 1),  
-            "storm_risk": False  
+            "storm_risk": False  # risco
         }
-
+    #print(data)
     return jsonify(data)
+
 
 if __name__ == '__main__':
     app.run(port=5001, debug=True)

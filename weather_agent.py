@@ -32,12 +32,14 @@ def collect_weather_data():
             data = response.json()
             conn = sqlite3.connect(DB_PATH)
             cursor = conn.cursor()
+            #inseri os dados coletados no banco de dados
             cursor.execute("""
                 INSERT INTO weather (temperature, humidity, wind_speed, pressure, storm_risk)
                 VALUES (?, ?, ?, ?, ?)
             """, (data["temperature"], data["humidity"], data["wind_speed"], data["pressure"], data["storm_risk"]))
             conn.commit()
             conn.close()
+            # finalidade de debugar o código
             print("📡 Dados meteorológicos coletados!")
     except Exception as e:
         print("❌ Erro ao coletar dados:", e)
@@ -46,8 +48,12 @@ def collect_weather_data():
 def get_last_10_readings():
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
+    #Retorna apenas os 10 primeiros resultados após a ordenação.
     cursor.execute("SELECT * FROM weather ORDER BY timestamp DESC LIMIT 10")
+    #retorna todas as linhas de uma vez
     data = cursor.fetchall()
+    #debug
+    #print(data)
     conn.close()
     return data
 
@@ -57,7 +63,12 @@ def analyze_weather_with_llm(data):
         f"Temp: {d[1]}°C, Humidade: {d[2]}%, Vento: {d[3]}km/h, Pressão: {d[4]} hPa, Risco: {d[5]}"
         for d in data
     ])
+    #debug
+    #print(formatted_data)
+    #Esse código cria uma string grande (texto)
+    # que será enviada para uma IA como instrução.
 
+    # inicio do prompt
     prompt = f"""
     Você é um meteorologista IA que analisa dados climáticos e gera alertas personalizados.
 
@@ -71,11 +82,17 @@ def analyze_weather_with_llm(data):
 
     **Apenas considere risco se houver grandes variações, como quedas abruptas de temperatura, ventos acima de 25km/h ou pressão abaixo de 980 hPa.**
     """
+
+    # fim do prompt
+    # parei aqui !!
+    #No seu código, o modelo recebe apenas uma instrução de sistema, não uma pergunta explícita de usuário.
     response = client.chat.completions.create(
         model="gpt-4",
         messages=[{"role": "system", "content": prompt}]
     )
-
+    #strip -> Remove espaços no começo e no final do texto.
+    #choices[0] -> primeira resposta
+    #print("analise:", response.choices[0].message.content.strip())
     return response.choices[0].message.content.strip()
 
 # Envia alerta
